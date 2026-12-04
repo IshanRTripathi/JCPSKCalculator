@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#1F64748B">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ob_input_bg" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/ob_border" />
+            <corners android:radius="11dp" />
+        </shape>
+    </item>
+</ripple>

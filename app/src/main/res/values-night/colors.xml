@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Order Builder dark mode palette -->
+    <color name="ob_bg">#0A0F1D</color>
+    <color name="ob_surface">#172133</color>
+    <color name="ob_header_start">#1E3A5F</color>
+    <color name="ob_header_end">#0F172A</color>
+    <color name="ob_primary_start">#2563EB</color>
+    <color name="ob_primary_end">#1D4ED8</color>
+    <color name="ob_accent">#FF8A6E</color>
+    <color name="ob_accent_soft">#2D1614</color>
+    <color name="ob_whatsapp">#1DA851</color>
+    <color name="ob_text_primary">#F1F5F9</color>
+    <color name="ob_text_secondary">#A3B1C6</color>
+    <color name="ob_text_on_dark_muted">#CBD5E1</color>
+    <color name="ob_border">#2E3D57</color>
+    <color name="ob_input_bg">#0F1729</color>
+    <color name="ob_input_border">#334155</color>
+    <color name="ob_error">#FA8E8E</color>
+    <color name="ob_error_bg">#2A1215</color>
+    <color name="ob_rm_bg">#172554</color>
+    <color name="ob_rm_text">#93C5FD</color>
+</resources>

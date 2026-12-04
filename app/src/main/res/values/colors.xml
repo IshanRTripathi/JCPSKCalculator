@@ -7,4 +7,26 @@
     <color name="editTextColor">#FFF</color>
     <color name="receiptColor">#FFCC00</color>
     <color name="resetColor">#FF0000</color>
+
+    <!-- Order Builder revamped screen palette -->
+    <color name="ob_bg">#F4F5F7</color>
+    <color name="ob_surface">#FFFFFF</color>
+    <color name="ob_header_start">#1E293B</color>
+    <color name="ob_header_end">#0F172A</color>
+    <color name="ob_primary_start">#1E293B</color>
+    <color name="ob_primary_end">#0F172A</color>
+    <color name="ob_accent">#EC6240</color>
+    <color name="ob_accent_soft">#FFF1EE</color>
+    <color name="ob_whatsapp">#1DA851</color>
+    <color name="ob_text_primary">#0F172A</color>
+    <color name="ob_text_secondary">#64748B</color>
+    <color name="ob_text_on_dark">#FFFFFF</color>
+    <color name="ob_text_on_dark_muted">#94A3B8</color>
+    <color name="ob_border">#E2E8F0</color>
+    <color name="ob_input_bg">#F8FAFC</color>
+    <color name="ob_input_border">#CBD5E1</color>
+    <color name="ob_error">#E25A5A</color>
+    <color name="ob_error_bg">#FEF2F2</color>
+    <color name="ob_rm_bg">#EFF6FF</color>
+    <color name="ob_rm_text">#1D4ED8</color>
 </resources>

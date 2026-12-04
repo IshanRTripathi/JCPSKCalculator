@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">JCPSK Calculator</string>
+    <string name="app_name">Sheet Calculator</string>
     <string name="zero">0</string>
     <string name="size">Size</string>
     <string name="units">Units</string>
@@ -34,4 +34,32 @@
     <string name="credits">Credits</string>
     <string name="reset_all">Reset All</string>
     <string name="zeroInitialiser">0.0</string>
+    <string name="new_order_ui">New Order UI</string>
+    <string name="ob_title">Sheet Calculator</string>
+    <string name="ob_subtitle">by SS Associates</string>
+    <string name="ob_estimated_bill">ESTIMATED TOTAL AMOUNT</string>
+    <string name="ob_order_items">ORDER ITEMS</string>
+    <string name="ob_add_item">+ Add Item</string>
+    <string name="ob_generate_order">Generate Order</string>
+    <string name="ob_share_whatsapp">Share Order on WhatsApp</string>
+    <string name="ob_dialog_title">Generate Order</string>
+    <string name="ob_dialog_subtitle">Party details auto-save as you type</string>
+    <string name="ob_bill_to_party">Bill to party</string>
+    <string name="ob_ship_to_party">Ship to party</string>
+    <string name="ob_delivery_address">Delivery address</string>
+    <string name="ob_gstn">GSTN</string>
+    <string name="ob_brand">Brand</string>
+    <string name="ob_order_preview">ORDER PREVIEW</string>
+    <string name="ob_include_price_short">Include price</string>
+    <string name="credits_office_ss"><b>SS ASSOCIATES</b> - Gorakhpur, Maharajganj [UP]</string>
+    <string name="credits_office_rsp"><b>RSP ISPAT (P) LIMITED</b> - Patna [Bihar]</string>
+    <string name="ob_reset">Reset</string>
+    <string name="ob_empty_title">No items in your order yet</string>
+    <string name="ob_empty_subtitle">Tap "+ Add Item" to select a sheet size, enter units, and set price per RM.</string>
+    <string name="ob_size_label">SIZE (m)</string>
+    <string name="ob_units_label">UNITS</string>
+    <string name="ob_rm_label">RM (AUTO)</string>
+    <string name="ob_price_label">PRICE / RM *</string>
+    <string name="ob_row_amount">Row Amount</string>
+    <string name="ob_price_required">* Price per RM is required</string>
 </resources>

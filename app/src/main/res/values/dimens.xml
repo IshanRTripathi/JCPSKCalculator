@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compact phones (default, < 360dp) -->
+    <dimen name="ob_horizontal_padding">12dp</dimen>
+    <dimen name="ob_dashboard_padding">14dp</dimen>
+    <dimen name="ob_card_padding">12dp</dimen>
+    <dimen name="ob_bill_text_size">26sp</dimen>
+    <dimen name="ob_metric_text_size">15sp</dimen>
+    <dimen name="ob_dialog_max_width">540dp</dimen>
+</resources>

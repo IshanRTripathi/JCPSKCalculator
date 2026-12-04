@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tablets and foldables (>= 600dp) -->
+    <dimen name="ob_horizontal_padding">64dp</dimen>
+    <dimen name="ob_dashboard_padding">24dp</dimen>
+    <dimen name="ob_card_padding">18dp</dimen>
+    <dimen name="ob_bill_text_size">36sp</dimen>
+    <dimen name="ob_metric_text_size">20sp</dimen>
+    <dimen name="ob_dialog_max_width">580dp</dimen>
+</resources>

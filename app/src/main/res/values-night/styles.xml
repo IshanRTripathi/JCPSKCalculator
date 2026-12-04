@@ -1,0 +1,12 @@
+<resources>
+
+    <!-- Dark mode application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ob_header_start</item>
+        <item name="colorPrimaryDark">@color/ob_surface</item>
+        <item name="colorAccent">@color/ob_accent</item>
+        <item name="android:statusBarColor">@color/ob_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+</resources>
