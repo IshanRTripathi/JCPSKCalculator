@@ -2,12 +2,14 @@ package com.ishanrtripathi.jcpskcalculator;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
@@ -18,6 +20,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import java.util.List;
 
@@ -54,6 +58,31 @@ public class GenerateOrderActivity extends AppCompatActivity {
         }
 
         constrainFormWidth();
+
+        final View generateBottomBar = findViewById(R.id.generateBottomBar);
+        final View contentRoot = findViewById(android.R.id.content);
+        if (generateBottomBar != null && contentRoot != null) {
+            contentRoot.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override
+                public void onGlobalLayout() {
+                    WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(contentRoot);
+                    boolean imeVisible;
+                    if (rootInsets != null) {
+                        imeVisible = rootInsets.isVisible(WindowInsetsCompat.Type.ime());
+                    } else {
+                        Rect visible = new Rect();
+                        contentRoot.getWindowVisibleDisplayFrame(visible);
+                        int screenHeight = contentRoot.getRootView().getHeight();
+                        imeVisible = (screenHeight - visible.bottom)
+                                > (int) (150 * getResources().getDisplayMetrics().density);
+                    }
+                    int desired = imeVisible ? View.GONE : View.VISIBLE;
+                    if (generateBottomBar.getVisibility() != desired) {
+                        generateBottomBar.setVisibility(desired);
+                    }
+                }
+            });
+        }
 
         etBillTo = findViewById(R.id.etBillToParty);
         etShipTo = findViewById(R.id.etShipToParty);

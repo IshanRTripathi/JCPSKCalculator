@@ -7,7 +7,11 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.os.Bundle;
+import android.os.SystemClock;
 import androidx.core.content.ContextCompat;
+import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import android.text.Editable;
@@ -35,12 +39,16 @@ import java.util.Set;
 
 public class OrderBuilderActivity extends AppCompatActivity {
 
+    private static final long SPLASH_DURATION_MS = 2000L;
+    private static boolean splashShownThisProcess = false;
+
     private OrderStorage storage;
     private PlayUpdateManager playUpdateManager;
     private final List<RowHolder> rowHolders = new ArrayList<RowHolder>();
     private String[] sizeLabels;
 
     private View orderBuilderRoot;
+    private View bottomActionBar;
     private ViewGroup summaryCardContainer;
     private View summaryExpanded;
     private View summaryCollapsed;
@@ -56,6 +64,7 @@ public class OrderBuilderActivity extends AppCompatActivity {
     private ScrollView orderScrollView;
     private boolean isSummaryCollapsed = false;
     private boolean isAnimatingSummary = false;
+    private boolean isKeyboardVisible = false;
     private ValueAnimator summaryAnimator;
     private int expandedSummaryHeight = 0;
     private int collapsedSummaryHeight = 0;
@@ -96,6 +105,18 @@ public class OrderBuilderActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        if (!splashShownThisProcess && savedInstanceState == null) {
+            splashShownThisProcess = true;
+            final long splashEndTime = SystemClock.uptimeMillis() + SPLASH_DURATION_MS;
+            splashScreen.setKeepOnScreenCondition(new SplashScreen.KeepOnScreenCondition() {
+                @Override
+                public boolean shouldKeepOnScreen() {
+                    return SystemClock.uptimeMillis() < splashEndTime;
+                }
+            });
+        }
+
         storage = new OrderStorage(this);
         int savedThemeMode = storage.getThemeMode(OrderStorage.DEFAULT_THEME_MODE);
         AppCompatDelegate.setDefaultNightMode(savedThemeMode);
@@ -105,6 +126,7 @@ public class OrderBuilderActivity extends AppCompatActivity {
         buildSizeLabels();
 
         orderBuilderRoot = findViewById(R.id.orderBuilderRoot);
+        bottomActionBar = findViewById(R.id.bottomActionBar);
         summaryCardContainer = findViewById(R.id.summaryCardContainer);
         summaryExpanded = findViewById(R.id.summaryExpanded);
         summaryCollapsed = findViewById(R.id.summaryCollapsed);
@@ -128,7 +150,7 @@ public class OrderBuilderActivity extends AppCompatActivity {
                 int scrollY = orderScrollView.getScrollY();
                 if (!isSummaryCollapsed && scrollY > 120) {
                     setSummaryCollapsed(true);
-                } else if (isSummaryCollapsed && scrollY <= 10) {
+                } else if (isSummaryCollapsed && !isKeyboardVisible && scrollY <= 10) {
                     setSummaryCollapsed(false);
                 }
             }
@@ -139,6 +161,43 @@ public class OrderBuilderActivity extends AppCompatActivity {
                                        int oldLeft, int oldTop, int oldRight, int oldBottom) {
                 if (bottom < oldBottom) {
                     scrollFocusedCardIntoView();
+                }
+            }
+        });
+
+        orderBuilderRoot.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(orderBuilderRoot);
+                boolean imeVisible;
+                if (rootInsets != null) {
+                    imeVisible = rootInsets.isVisible(WindowInsetsCompat.Type.ime());
+                } else {
+                    Rect visible = new Rect();
+                    orderBuilderRoot.getWindowVisibleDisplayFrame(visible);
+                    int screenHeight = orderBuilderRoot.getRootView().getHeight();
+                    imeVisible = (screenHeight - visible.bottom)
+                            > (int) (150 * getResources().getDisplayMetrics().density);
+                }
+                if (imeVisible != isKeyboardVisible) {
+                    isKeyboardVisible = imeVisible;
+                    if (bottomActionBar != null) {
+                        bottomActionBar.setVisibility(imeVisible ? View.GONE : View.VISIBLE);
+                    }
+                    boolean isPortrait = getResources().getConfiguration().orientation
+                            != Configuration.ORIENTATION_LANDSCAPE;
+                    if (isPortrait) {
+                        if (imeVisible) {
+                            if (!isSummaryCollapsed) {
+                                setSummaryCollapsed(true);
+                            }
+                        } else if (isSummaryCollapsed && orderScrollView.getScrollY() <= 10) {
+                            setSummaryCollapsed(false);
+                        }
+                    }
+                    if (imeVisible) {
+                        scrollFocusedCardIntoView();
+                    }
                 }
             }
         });
@@ -356,10 +415,20 @@ public class OrderBuilderActivity extends AppCompatActivity {
                 }
             }
         };
+        View.OnClickListener cardClickListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                scrollCardIntoView(holder.rootView);
+            }
+        };
         holder.etCustomSize.setOnFocusChangeListener(cardFocusListener);
         holder.etUnits.setOnFocusChangeListener(cardFocusListener);
         holder.etRm.setOnFocusChangeListener(cardFocusListener);
         holder.etPrice.setOnFocusChangeListener(cardFocusListener);
+        holder.etCustomSize.setOnClickListener(cardClickListener);
+        holder.etUnits.setOnClickListener(cardClickListener);
+        holder.etRm.setOnClickListener(cardClickListener);
+        holder.etPrice.setOnClickListener(cardClickListener);
 
         holder.btnSwitchToPreset.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -795,27 +864,60 @@ public class OrderBuilderActivity extends AppCompatActivity {
         if (orderScrollView == null || cardView == null) {
             return;
         }
-        orderScrollView.post(new Runnable() {
+        Runnable scrollAction = new Runnable() {
             @Override
             public void run() {
-                Rect rect = new Rect();
-                cardView.getDrawingRect(rect);
+                performScrollCardIntoView(cardView);
+            }
+        };
+        orderScrollView.post(scrollAction);
+        orderScrollView.postDelayed(scrollAction, 260);
+    }
+
+    private void performScrollCardIntoView(View cardView) {
+        if (orderScrollView == null || cardView == null) {
+            return;
+        }
+        Rect rect = new Rect();
+        cardView.getDrawingRect(rect);
+        try {
+            orderScrollView.offsetDescendantRectToMyCoords(cardView, rect);
+        } catch (IllegalArgumentException e) {
+            return;
+        }
+        int extra = (int) (16 * getResources().getDisplayMetrics().density);
+        int scrollHeight = orderScrollView.getHeight();
+        if (scrollHeight <= 0) {
+            return;
+        }
+        int currentScrollY = orderScrollView.getScrollY();
+        int cardHeight = rect.height();
+        if (cardHeight + extra > scrollHeight) {
+            View focused = getCurrentFocus();
+            if (focused != null && isDescendantOf(focused, cardView)) {
+                Rect focusRect = new Rect();
+                focused.getDrawingRect(focusRect);
                 try {
-                    orderScrollView.offsetDescendantRectToMyCoords(cardView, rect);
-                } catch (IllegalArgumentException e) {
+                    orderScrollView.offsetDescendantRectToMyCoords(focused, focusRect);
+                    int focusBottom = focusRect.bottom + extra;
+                    if (focusBottom > currentScrollY + scrollHeight) {
+                        orderScrollView.smoothScrollTo(0, focusBottom - scrollHeight);
+                    } else if (focusRect.top < currentScrollY) {
+                        orderScrollView.smoothScrollTo(0, Math.max(0, focusRect.top - extra));
+                    }
                     return;
-                }
-                int extra = (int) (16 * getResources().getDisplayMetrics().density);
-                int scrollHeight = orderScrollView.getHeight();
-                int currentScrollY = orderScrollView.getScrollY();
-                int targetBottom = rect.bottom + extra;
-                if (targetBottom > currentScrollY + scrollHeight) {
-                    orderScrollView.smoothScrollTo(0, targetBottom - scrollHeight);
-                } else if (rect.top < currentScrollY) {
-                    orderScrollView.smoothScrollTo(0, Math.max(0, rect.top - extra));
+                } catch (IllegalArgumentException ignored) {
                 }
             }
-        });
+            orderScrollView.smoothScrollTo(0, Math.max(0, rect.top - extra));
+            return;
+        }
+        int targetBottom = rect.bottom + extra;
+        if (targetBottom > currentScrollY + scrollHeight) {
+            orderScrollView.smoothScrollTo(0, targetBottom - scrollHeight);
+        } else if (rect.top < currentScrollY) {
+            orderScrollView.smoothScrollTo(0, Math.max(0, rect.top - extra));
+        }
     }
 
     private abstract static class SimpleTextWatcher implements TextWatcher {

@@ -7,4 +7,10 @@
     <dimen name="ob_bill_text_size">26sp</dimen>
     <dimen name="ob_metric_text_size">15sp</dimen>
     <dimen name="ob_dialog_max_width">540dp</dimen>
+    <!-- Credits role pills: must stay on one line on narrow screens -->
+    <dimen name="ob_credits_pill_text">8sp</dimen>
+    <dimen name="ob_credits_avatar_size">84dp</dimen>
+    <dimen name="ob_credits_avatar_radius">38dp</dimen>
+    <dimen name="ob_credits_name_margin">112dp</dimen>
+    <dimen name="ob_credits_name_text">15sp</dimen>
 </resources>

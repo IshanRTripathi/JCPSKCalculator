@@ -92,7 +92,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
-                        android:layout_marginStart="140dp"
+                        android:layout_marginStart="@dimen/ob_credits_name_margin"
                         android:layout_marginEnd="16dp"
                         android:gravity="end"
                         android:orientation="vertical">
@@ -100,11 +100,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:maxLines="2"
+                            android:singleLine="true"
                             android:text="Sandip Kumar Tripathi"
                             android:textAlignment="viewEnd"
                             android:textColor="@color/ob_text_on_dark"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/ob_credits_name_text"
                             android:textStyle="bold" />
 
                         <TextView
@@ -117,9 +117,10 @@
                             android:paddingTop="3dp"
                             android:paddingEnd="10dp"
                             android:paddingBottom="3dp"
+                            android:singleLine="true"
                             android:text="DIRECTOR"
                             android:textColor="@color/ob_accent"
-                            android:textSize="11sp"
+                            android:textSize="@dimen/ob_credits_pill_text"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </FrameLayout>
@@ -135,8 +136,8 @@
                     android:paddingBottom="18dp">
 
                     <FrameLayout
-                        android:layout_width="108dp"
-                        android:layout_height="108dp"
+                        android:layout_width="@dimen/ob_credits_avatar_size"
+                        android:layout_height="@dimen/ob_credits_avatar_size"
                         android:background="@drawable/bg_credits_avatar_ring"
                         android:elevation="4dp"
                         android:padding="4dp">
@@ -144,7 +145,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            app:cardCornerRadius="50dp"
+                            app:cardCornerRadius="@dimen/ob_credits_avatar_radius"
                             app:cardElevation="0dp">
 
                             <ImageView
@@ -313,7 +314,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
-                        android:layout_marginStart="140dp"
+                        android:layout_marginStart="@dimen/ob_credits_name_margin"
                         android:layout_marginEnd="16dp"
                         android:gravity="end"
                         android:orientation="vertical">
@@ -321,11 +322,11 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:maxLines="2"
+                            android:singleLine="true"
                             android:text="Ishan R Tripathi"
                             android:textAlignment="viewEnd"
                             android:textColor="@color/ob_text_on_dark"
-                            android:textSize="18sp"
+                            android:textSize="@dimen/ob_credits_name_text"
                             android:textStyle="bold" />
 
                         <TextView
@@ -338,9 +339,10 @@
                             android:paddingTop="3dp"
                             android:paddingEnd="10dp"
                             android:paddingBottom="3dp"
+                            android:singleLine="true"
                             android:text="CHIEF TECHNOLOGY OFFICER"
                             android:textColor="@color/ob_rm_text"
-                            android:textSize="11sp"
+                            android:textSize="@dimen/ob_credits_pill_text"
                             android:textStyle="bold" />
                     </LinearLayout>
                 </FrameLayout>
@@ -356,8 +358,8 @@
                     android:paddingBottom="18dp">
 
                     <FrameLayout
-                        android:layout_width="108dp"
-                        android:layout_height="108dp"
+                        android:layout_width="@dimen/ob_credits_avatar_size"
+                        android:layout_height="@dimen/ob_credits_avatar_size"
                         android:background="@drawable/bg_credits_avatar_ring"
                         android:elevation="4dp"
                         android:padding="4dp">
@@ -365,7 +367,7 @@
                         <androidx.cardview.widget.CardView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            app:cardCornerRadius="50dp"
+                            app:cardCornerRadius="@dimen/ob_credits_avatar_radius"
                             app:cardElevation="0dp">
 
                             <ImageView

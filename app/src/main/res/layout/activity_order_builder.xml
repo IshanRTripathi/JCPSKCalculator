@@ -346,6 +346,7 @@
 
     <!-- Sticky Bottom Action Bar -->
     <LinearLayout
+        android:id="@+id/bottomActionBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/ob_surface"

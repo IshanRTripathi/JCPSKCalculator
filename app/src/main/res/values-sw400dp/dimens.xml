@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Wide phones (>= 400dp): keep the original credits role pill size -->
+    <dimen name="ob_credits_pill_text">11sp</dimen>
+    <dimen name="ob_credits_name_text">18sp</dimen>
+</resources>
