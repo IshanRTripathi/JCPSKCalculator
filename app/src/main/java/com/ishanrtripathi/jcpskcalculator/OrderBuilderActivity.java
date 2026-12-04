@@ -121,7 +121,8 @@ public class OrderBuilderActivity extends AppCompatActivity {
         orderScrollView.getViewTreeObserver().addOnScrollChangedListener(new ViewTreeObserver.OnScrollChangedListener() {
             @Override
             public void onScrollChanged() {
-                if (isAnimatingSummary) {
+                if (isAnimatingSummary
+                        || getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
                     return;
                 }
                 int scrollY = orderScrollView.getScrollY();
