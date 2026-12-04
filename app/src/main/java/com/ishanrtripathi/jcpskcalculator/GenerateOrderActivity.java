@@ -41,7 +41,7 @@ public class GenerateOrderActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         storage = new OrderStorage(this);
         AppCompatDelegate.setDefaultNightMode(
-                storage.getThemeMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
+                storage.getThemeMode(OrderStorage.DEFAULT_THEME_MODE));
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_generate_order);
 

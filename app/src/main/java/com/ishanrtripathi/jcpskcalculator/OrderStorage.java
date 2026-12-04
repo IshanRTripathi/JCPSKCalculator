@@ -3,6 +3,8 @@ package com.ishanrtripathi.jcpskcalculator;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -24,6 +26,9 @@ public class OrderStorage {
     private static final String KEY_THEME_MODE = "theme_night_mode";
 
     public static final String DEFAULT_BILL_TO_PARTY = "SS ASSOCIATES";
+
+    /** App opens in light mode until the user explicitly switches the theme. */
+    public static final int DEFAULT_THEME_MODE = AppCompatDelegate.MODE_NIGHT_NO;
 
     private final SharedPreferences prefs;
 

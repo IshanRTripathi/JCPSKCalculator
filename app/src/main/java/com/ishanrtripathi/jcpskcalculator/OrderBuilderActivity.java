@@ -97,7 +97,7 @@ public class OrderBuilderActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         storage = new OrderStorage(this);
-        int savedThemeMode = storage.getThemeMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        int savedThemeMode = storage.getThemeMode(OrderStorage.DEFAULT_THEME_MODE);
         AppCompatDelegate.setDefaultNightMode(savedThemeMode);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_order_builder);
