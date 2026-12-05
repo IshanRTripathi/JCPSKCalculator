@@ -148,10 +148,17 @@ public class OrderBuilderActivity extends AppCompatActivity {
                     return;
                 }
                 int scrollY = orderScrollView.getScrollY();
+                if (isKeyboardVisible) {
+                    // Keyboard open: never expand the summary in portrait.
+                    if (!isSummaryCollapsed) {
+                        setSummaryCollapsed(true, false);
+                    }
+                    return;
+                }
                 if (!isSummaryCollapsed && scrollY > 120) {
-                    setSummaryCollapsed(true);
-                } else if (isSummaryCollapsed && !isKeyboardVisible && scrollY <= 10) {
-                    setSummaryCollapsed(false);
+                    setSummaryCollapsed(true, true);
+                } else if (isSummaryCollapsed && scrollY <= 10) {
+                    setSummaryCollapsed(false, true);
                 }
             }
         });
@@ -168,36 +175,31 @@ public class OrderBuilderActivity extends AppCompatActivity {
         orderBuilderRoot.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
-                WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(orderBuilderRoot);
-                boolean imeVisible;
-                if (rootInsets != null) {
-                    imeVisible = rootInsets.isVisible(WindowInsetsCompat.Type.ime());
-                } else {
-                    Rect visible = new Rect();
-                    orderBuilderRoot.getWindowVisibleDisplayFrame(visible);
-                    int screenHeight = orderBuilderRoot.getRootView().getHeight();
-                    imeVisible = (screenHeight - visible.bottom)
-                            > (int) (150 * getResources().getDisplayMetrics().density);
-                }
+                boolean imeVisible = isSoftKeyboardVisible();
+                boolean isPortrait = getResources().getConfiguration().orientation
+                        != Configuration.ORIENTATION_LANDSCAPE;
+
                 if (imeVisible != isKeyboardVisible) {
                     isKeyboardVisible = imeVisible;
                     if (bottomActionBar != null) {
                         bottomActionBar.setVisibility(imeVisible ? View.GONE : View.VISIBLE);
                     }
-                    boolean isPortrait = getResources().getConfiguration().orientation
-                            != Configuration.ORIENTATION_LANDSCAPE;
                     if (isPortrait) {
                         if (imeVisible) {
-                            if (!isSummaryCollapsed) {
-                                setSummaryCollapsed(true);
-                            }
+                            // Snap immediately so the order card has room above the keyboard.
+                            setSummaryCollapsed(true, false);
                         } else if (isSummaryCollapsed && orderScrollView.getScrollY() <= 10) {
-                            setSummaryCollapsed(false);
+                            setSummaryCollapsed(false, true);
                         }
                     }
                     if (imeVisible) {
                         scrollFocusedCardIntoView();
                     }
+                } else if (imeVisible && isPortrait && !isSummaryCollapsed) {
+                    // Some devices report the keyboard late or re-expand during resize;
+                    // keep forcing the compact summary while the keyboard is open.
+                    setSummaryCollapsed(true, false);
+                    scrollFocusedCardIntoView();
                 }
             }
         });
@@ -760,13 +762,45 @@ public class OrderBuilderActivity extends AppCompatActivity {
         startActivity(new Intent(this, GenerateOrderActivity.class));
     }
 
-    private void setSummaryCollapsed(final boolean collapsed) {
-        if (isSummaryCollapsed == collapsed) {
+    /**
+     * Detects the soft keyboard using both IME insets and the visible-frame height drop.
+     * Some OEM/devices leave IME insets empty after adjustResize, so the height check is required.
+     */
+    private boolean isSoftKeyboardVisible() {
+        WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(orderBuilderRoot);
+        if (rootInsets != null && rootInsets.isVisible(WindowInsetsCompat.Type.ime())) {
+            return true;
+        }
+        Rect visible = new Rect();
+        orderBuilderRoot.getWindowVisibleDisplayFrame(visible);
+        int screenHeight = orderBuilderRoot.getRootView().getHeight();
+        int covered = screenHeight - visible.bottom;
+        return covered > (int) (100 * getResources().getDisplayMetrics().density);
+    }
+
+    private void setSummaryCollapsed(boolean collapsed) {
+        setSummaryCollapsed(collapsed, true);
+    }
+
+    private void setSummaryCollapsed(final boolean collapsed, boolean animate) {
+        if (isSummaryCollapsed == collapsed && !isAnimatingSummary) {
+            // Already in the desired end state.
+            if (collapsed) {
+                summaryExpanded.setVisibility(View.GONE);
+                summaryCollapsed.setVisibility(View.VISIBLE);
+                summaryExpanded.setAlpha(0f);
+                summaryCollapsed.setAlpha(1f);
+            }
             return;
         }
         isSummaryCollapsed = collapsed;
 
-        int widthSpec = View.MeasureSpec.makeMeasureSpec(summaryCardContainer.getWidth(), View.MeasureSpec.EXACTLY);
+        if (summaryAnimator != null && summaryAnimator.isRunning()) {
+            summaryAnimator.cancel();
+        }
+
+        int widthSpec = View.MeasureSpec.makeMeasureSpec(
+                Math.max(summaryCardContainer.getWidth(), 1), View.MeasureSpec.EXACTLY);
         int unspec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
 
         if (expandedSummaryHeight == 0) {
@@ -782,8 +816,18 @@ public class OrderBuilderActivity extends AppCompatActivity {
                     + summaryCardContainer.getPaddingBottom();
         }
 
-        if (summaryAnimator != null && summaryAnimator.isRunning()) {
-            summaryAnimator.cancel();
+        if (!animate) {
+            // Instant swap used when the keyboard opens so the focused card gets space now.
+            isAnimatingSummary = false;
+            summaryExpanded.setVisibility(collapsed ? View.GONE : View.VISIBLE);
+            summaryCollapsed.setVisibility(collapsed ? View.VISIBLE : View.GONE);
+            summaryExpanded.setAlpha(collapsed ? 0f : 1f);
+            summaryCollapsed.setAlpha(collapsed ? 1f : 0f);
+            ViewGroup.LayoutParams lp = summaryCardContainer.getLayoutParams();
+            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            summaryCardContainer.setLayoutParams(lp);
+            summaryCardContainer.requestLayout();
+            return;
         }
 
         final int startHeight = summaryCardContainer.getHeight() > 0
@@ -871,7 +915,9 @@ public class OrderBuilderActivity extends AppCompatActivity {
             }
         };
         orderScrollView.post(scrollAction);
-        orderScrollView.postDelayed(scrollAction, 260);
+        // Retry after the keyboard resize + any summary snap have settled.
+        orderScrollView.postDelayed(scrollAction, 120);
+        orderScrollView.postDelayed(scrollAction, 320);
     }
 
     private void performScrollCardIntoView(View cardView) {
